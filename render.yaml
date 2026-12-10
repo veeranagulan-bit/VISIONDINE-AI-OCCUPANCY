@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: visiondine-ai-backend
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    plan: standard
+    healthCheckPath: /api/health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: MONGODB_URI
+        sync: false
+      - key: MONGODB_DB_NAME
+        value: visiondine_ai
+      - key: CORS_ORIGINS
+        sync: false
+      - key: YOLO_MODEL_PATH
+        value: models/yolo26x.pt
+      - key: YOLO_ALLOW_FALLBACK
+        value: "true"
+      - key: YOLO_TRACKER
+        value: bytetrack.yaml
+      - key: YOLO_CONFIDENCE_THRESHOLD
+        value: "0.28"
+      - key: OCCUPANCY_CONFIRM_SECONDS
+        value: "1.5"
+      - key: OCCUPANCY_RELEASE_SECONDS
+        value: "4.0"
