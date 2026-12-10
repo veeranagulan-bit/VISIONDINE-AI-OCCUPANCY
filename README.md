@@ -25,6 +25,17 @@ VisionDine AI transforms live RTSP CCTV feeds, local webcams, and uploaded MP4 f
 
 ---
 
+## Sample Output
+
+- **Recorded Output Demo (`sample_data/sample_output.mp4`, 848×478 · 30 FPS · 25 s · 4.85 MB):**
+  - Repository file: [sample_data/sample_output.mp4](sample_data/sample_output.mp4)
+  - Direct GitHub view: https://github.com/veeranagulan-bit/VISIONDINE-AI-OCCUPANCY/blob/main/sample_data/sample_output.mp4
+  - Raw stream / download: https://raw.githubusercontent.com/veeranagulan-bit/VISIONDINE-AI-OCCUPANCY/main/sample_data/sample_output.mp4
+
+> Click **[sample_data/sample_output.mp4](sample_data/sample_output.mp4)** in the repository to view or download the sample VisionDine AI output recording.
+
+---
+
 ## 1. Installation
 
 ### Prerequisites
