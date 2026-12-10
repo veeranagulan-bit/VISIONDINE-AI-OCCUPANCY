@@ -9,10 +9,37 @@ import type {
   ZoneConfig,
 } from "../types/visiondine";
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL || "";
+const API_BASE_STORAGE_KEY = "visiondine_api_base";
+const ENV_API_BASE = (import.meta.env.VITE_API_BASE_URL || "").replace(/\/+$/, "");
+
+export function getApiBase(): string {
+  try {
+    const saved = window.localStorage.getItem(API_BASE_STORAGE_KEY);
+    if (saved && saved.trim()) {
+      return saved.trim().replace(/\/+$/, "");
+    }
+  } catch {
+    // ignore storage access issues
+  }
+  return ENV_API_BASE;
+}
+
+export function setApiBase(url: string): void {
+  const cleaned = url.trim().replace(/\/+$/, "");
+  try {
+    if (cleaned) {
+      window.localStorage.setItem(API_BASE_STORAGE_KEY, cleaned);
+    } else {
+      window.localStorage.removeItem(API_BASE_STORAGE_KEY);
+    }
+  } catch {
+    // ignore storage access issues
+  }
+}
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${API_BASE}${path}`, {
+  const base = getApiBase();
+  const res = await fetch(`${base}${path}`, {
     ...init,
     headers: {
       ...(init?.body instanceof FormData ? {} : { "Content-Type": "application/json" }),
@@ -25,7 +52,9 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
       const body = await res.json();
       detail = body.detail || body.message || detail;
     } catch {
-      // ignore json parse failure
+      if (res.status === 405 && !base) {
+        detail = "Backend API URL is not configured for this deployed site (got 405 from static host). Set Backend URL to your FastAPI server (e.g. http://localhost:8000) in System Settings.";
+      }
     }
     throw new Error(detail);
   }
@@ -33,19 +62,38 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export function getWsUrl(): string {
+  try {
+    const saved = window.localStorage.getItem(API_BASE_STORAGE_KEY);
+    if (saved && saved.trim()) {
+      const url = new URL(saved.trim());
+      const wsProto = url.protocol === "https:" ? "wss:" : "ws:";
+      return `${wsProto}//${url.host}/ws/live`;
+    }
+  } catch {
+    // fallback to env or host
+  }
   if (import.meta.env.VITE_WS_URL) {
     return import.meta.env.VITE_WS_URL;
+  }
+  if (ENV_API_BASE) {
+    try {
+      const url = new URL(ENV_API_BASE);
+      const wsProto = url.protocol === "https:" ? "wss:" : "ws:";
+      return `${wsProto}//${url.host}/ws/live`;
+    } catch {
+      // ignore invalid URL
+    }
   }
   const proto = window.location.protocol === "https:" ? "wss:" : "ws:";
   return `${proto}//${window.location.host}/ws/live`;
 }
 
 export function getVideoStreamUrl(annotated = true): string {
-  return `${API_BASE}/api/video/stream?annotated=${annotated ? "true" : "false"}`;
+  return `${getApiBase()}/api/video/stream?annotated=${annotated ? "true" : "false"}`;
 }
 
 export function getVideoSnapshotUrl(annotated = false, cacheBust?: number): string {
-  return `${API_BASE}/api/video/snapshot?annotated=${annotated ? "true" : "false"}&t=${cacheBust || Date.now()}`;
+  return `${getApiBase()}/api/video/snapshot?annotated=${annotated ? "true" : "false"}&t=${cacheBust || Date.now()}`;
 }
 
 export const api = {
@@ -138,7 +186,7 @@ export const api = {
     const params = new URLSearchParams({ range });
     if (startDate) params.set("start_date", startDate);
     if (endDate) params.set("end_date", endDate);
-    return `${API_BASE}/api/analytics/export?${params.toString()}`;
+    return `${getApiBase()}/api/analytics/export?${params.toString()}`;
   },
   getHistory: (params: {
     table_id?: string;
@@ -169,7 +217,7 @@ export const api = {
     if (tableId) qs.set("table_id", tableId);
     if (startDate) qs.set("start_date", startDate);
     if (endDate) qs.set("end_date", endDate);
-    return `${API_BASE}/api/occupancy/history/export?${qs.toString()}`;
+    return `${getApiBase()}/api/occupancy/history/export?${qs.toString()}`;
   },
 
   // AI Model & Settings

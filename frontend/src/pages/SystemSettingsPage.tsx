@@ -1,21 +1,36 @@
 import { useEffect, useState } from "react";
-import { Save, ShieldCheck } from "lucide-react";
-import { api } from "../services/api";
+import { Link2, Save, ShieldCheck } from "lucide-react";
+import { api, getApiBase, setApiBase } from "../services/api";
 import { AIModelSettingsPage } from "./AIModelSettingsPage";
 import type { ModelStatus, RuntimeSettings } from "../types/visiondine";
 
 export function SystemSettingsPage({ model }: { model?: ModelStatus | null }) {
   const [settings, setSettings] = useState<RuntimeSettings | null>(null);
+  const [backendUrl, setBackendUrl] = useState<string>(() => getApiBase() || "http://localhost:8000");
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
 
-  useEffect(() => {
+  const loadSettings = () => {
+    setErr(null);
     api
       .getSettings()
       .then(setSettings)
       .catch((e) => setErr(e instanceof Error ? e.message : "Failed to load settings."));
+  };
+
+  useEffect(() => {
+    loadSettings();
   }, []);
+
+  const handleBackendSave = (e: React.FormEvent) => {
+    e.preventDefault();
+    setApiBase(backendUrl);
+    setMsg(`Backend endpoint set to ${backendUrl.trim() || "(same origin)"}. Reconnecting...`);
+    setErr(null);
+    loadSettings();
+    window.setTimeout(() => window.location.reload(), 350);
+  };
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -53,6 +68,37 @@ export function SystemSettingsPage({ model }: { model?: ModelStatus | null }) {
           {msg}
         </div>
       )}
+
+      <form onSubmit={handleBackendSave} className="vd-card flex flex-wrap items-end justify-between gap-3 p-4">
+        <div className="min-w-[260px] flex-1">
+          <label className="flex items-center gap-1.5 font-mono-tech text-[11px] uppercase text-[#7F8A6A]">
+            <Link2 className="h-3.5 w-3.5 text-[#7FA8A3]" />
+            Backend API Endpoint (Local GPU + Local MongoDB or Cloud URL)
+          </label>
+          <input
+            type="url"
+            placeholder="http://localhost:8000"
+            value={backendUrl}
+            onChange={(e) => setBackendUrl(e.target.value)}
+            className="mt-1 w-full rounded-lg border border-[rgba(201,212,184,0.12)] bg-[#0F110D]/70 px-3 py-2 font-mono-tech text-xs text-[#F0E5C8]"
+          />
+        </div>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setBackendUrl("http://localhost:8000")}
+            className="rounded-lg border border-[rgba(201,212,184,0.16)] px-3 py-2 font-mono-tech text-[11px] text-[#A4AD96] hover:text-[#F0E5C8]"
+          >
+            Use Local (:8000)
+          </button>
+          <button
+            type="submit"
+            className="rounded-lg bg-[#7FA8A3] px-4 py-2 text-xs font-medium text-[#0F110D] hover:bg-[#93bab5]"
+          >
+            Connect Backend
+          </button>
+        </div>
+      </form>
 
       {!settings ? (
         <div className="vd-card p-6 text-xs text-[#A4AD96]">Loading system configuration...</div>
