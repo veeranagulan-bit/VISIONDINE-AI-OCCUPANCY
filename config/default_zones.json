@@ -1,0 +1,68 @@
+{
+  "_comment": "Initial table polygon zones calibrated for a fixed 1280x720 overhead/angled restaurant camera. Coordinates scale proportionally if the active video resolution differs.",
+  "reference_width": 1280,
+  "reference_height": 720,
+  "camera_id": "CAM-01",
+  "zones": [
+    {
+      "table_id": "T01",
+      "name": "Window Alcove 01",
+      "camera_id": "CAM-01",
+      "capacity": 4,
+      "reference_width": 1280,
+      "reference_height": 720,
+      "enabled": true,
+      "points": [[130, 175], [395, 175], [405, 395], [120, 395]]
+    },
+    {
+      "table_id": "T02",
+      "name": "Center Atrium 02",
+      "camera_id": "CAM-01",
+      "capacity": 4,
+      "reference_width": 1280,
+      "reference_height": 720,
+      "enabled": true,
+      "points": [[375, 200], [665, 200], [675, 465], [365, 465]]
+    },
+    {
+      "table_id": "T03",
+      "name": "Chef Counter 03",
+      "camera_id": "CAM-01",
+      "capacity": 4,
+      "reference_width": 1280,
+      "reference_height": 720,
+      "enabled": true,
+      "points": [[840, 175], [1045, 175], [1055, 395], [835, 395]]
+    },
+    {
+      "table_id": "T04",
+      "name": "Garden Booth 04",
+      "camera_id": "CAM-01",
+      "capacity": 4,
+      "reference_width": 1280,
+      "reference_height": 720,
+      "enabled": true,
+      "points": [[80, 395], [515, 395], [525, 705], [70, 705]]
+    },
+    {
+      "table_id": "T05",
+      "name": "Lounge Pavilion 05",
+      "camera_id": "CAM-01",
+      "capacity": 4,
+      "reference_width": 1280,
+      "reference_height": 720,
+      "enabled": true,
+      "points": [[620, 345], [890, 345], [900, 650], [610, 650]]
+    },
+    {
+      "table_id": "T06",
+      "name": "Private Corner 06",
+      "camera_id": "CAM-01",
+      "capacity": 4,
+      "reference_width": 1280,
+      "reference_height": 720,
+      "enabled": true,
+      "points": [[915, 410], [1225, 410], [1235, 700], [905, 700]]
+    }
+  ]
+}
